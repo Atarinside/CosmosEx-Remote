@@ -1,4 +1,4 @@
-# CosmosEx Remote 1.10
+# CosmosEx Remote 1.11
 
 (c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
 
@@ -158,12 +158,14 @@ Measured on real machines, over Wi-Fi:
 
 | | TT030 | ST, STE and Mega STE |
 |---|---|---|
-| Size of the picture sent | 640×480 | 640×400 |
-| Resolutions shown | ST low, medium and high, TT low and medium | ST low, medium and high |
-| Resolution not shown | TT high (1280×960) | None |
+| Size of the picture sent | 640×480, or 1280×960 in TT high | 640×400 |
+| Resolutions shown | All: ST low, medium and high, TT low, medium and high (\*) | All: ST low, medium and high |
 | Full-screen games and demos | The picture stays live, unless the program disables all interrupts or moves their table | The picture freezes if the program takes over both the screen interrupt and the 200 Hz timer, which is common |
 | Fine horizontal scrolling | Not reproduced | Not reproduced on STE and Mega STE: up to 15 pixels off |
 | Memory used | About 340 KB | About 130 KB |
+
+(\*) TT high needs the special Atari monitor. It was only tested on an emulator: if you have this monitor, please tell us how it
+works in the *Issues* tab.
 
 When the picture freezes, it comes back when the program ends.
 
@@ -190,9 +192,9 @@ The problem comes from the CosmosEx, which passes its open connections to the au
 - **With RealVNC Viewer, on these two machines**: display, mouse, keyboard, password and reboot with Ctrl+Alt+Del. Pasted text and
   the End key were checked on the TT.
 - **On an emulator** (Hatari with EmuTOS and the real network code of the CosmosEx): ST with 512 KB of memory, STE, Mega STE and
-  TT, in every ST resolution. The picture received was compared with the original pixel by pixel. The password was also tested
+  TT, in every resolution. The picture received was compared with the original pixel by pixel. The password was also tested
   with TigerVNC, and the reboot with a program stuck in a loop.
-- **Not tested yet on real machines**: ST, STF, Mega ST and STE. Your feedback is welcome in the *Issues* tab.
+- **Not tested yet on real machines**: ST, STF, Mega ST and STE, and TT high resolution. Your feedback is welcome in the *Issues* tab.
 
 ## Building
 

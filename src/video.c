@@ -6,8 +6,8 @@
 struct video V;
 u8 *shadow;
 u32 stram_top;
-u8 dirty[TY][TX] __attribute__((aligned(4))); /* cleared and read as longwords */
-u8 rowd[TY];
+u8 dirty[TY_MAX][TX_MAX] __attribute__((aligned(4))); /* cleared and read as longwords */
+u8 rowd[TY_MAX];
 int ndirty;
 u32 pal_rgb[256];
 int pal_n;
@@ -32,8 +32,11 @@ void mark(int ty, int tx)
 
 void mark_all(void)
 {
-  memset(dirty, 1, sizeof(dirty));
-  memset(rowd, TX, sizeof(rowd));
+  int ty;
+  memset(dirty, 0, sizeof(dirty)); /* the canvas may have been larger before */
+  memset(rowd, 0, sizeof(rowd));
+  for (ty = 0; ty < TY; ty++) memset(dirty[ty], 1, TX);
+  memset(rowd, TX, TY);
   ndirty = TX * TY;
 }
 

@@ -297,7 +297,7 @@ static void send_request(void)
   int i, whole = rnd(3);
   s8(3);
   s8(rnd(4) > 0);
-  for (i = 0; i < 4; i++) s16be(!whole ? rnd(65536) : i == 2 ? 640 : i == 3 ? 480 : 0);
+  for (i = 0; i < 4; i++) s16be(!whole ? rnd(65536) : i == 2 ? CW : i == 3 ? CH : 0);
 }
 
 static void send_key(u32 key, int down)
@@ -393,8 +393,8 @@ static void disturb(void)
   long i;
   fake_hz200 += rnd(200) ? 4 : 0;
   clock_us += rnd(40) ? 1000 : 14000;
-  if (!rnd(150)) { /* video mode, STE registers */
-    int m = rnd(8);
+  if (!rnd(150)) {  /* video mode, STE registers */
+    int m = rnd(8); /* 6 = TT high: closes the session */
     fake_registers[0x8263] = fake_registers[0x8260] = (u8)m;
     fake_registers[0x820F] = rnd(3) ? 0 : (u8)rnd(256);
     fake_registers[0x8265] = (u8)rnd(16);
@@ -445,7 +445,7 @@ static void setup(void)
   stream = malloc(STREAM_SIZE);
   fake_screen = malloc(SCREEN_SIZE);
   stram_top = (u32)fake_screen + SCREEN_SIZE;
-  shadow = calloc(1, CW * CH / 2);
+  shadow = calloc(1, 153600); /* as in main.c */
   out = malloc(OUT_SIZE);
   dma_buf = malloc(512);
   for (i = 0; i < 384; i++) key_tables[i / 128][i % 128] = (u8)rnd(256);

@@ -1,4 +1,4 @@
-# CosmosEx Remote 1.10
+# CosmosEx Remote 1.11
 
 (c) 2026 - Atarinside.com. Sous licence GNU GPL v2 ou ultérieure.
 
@@ -160,12 +160,14 @@ Ces mesures ont été faites sur de vraies machines, en Wi-Fi :
 
 | | TT030 | ST, STE et Mega STE |
 |---|---|---|
-| Taille de l'image | 640×480 | 640×400 |
-| Résolutions affichées | ST basse, moyenne et haute, TT basse et moyenne | ST basse, moyenne et haute |
-| Résolution non affichée | TT haute (1280×960) | Aucune |
+| Taille de l'image | 640×480, ou 1280×960 en TT haute | 640×400 |
+| Résolutions affichées | Toutes : ST basse, moyenne et haute, TT basse, moyenne et haute (\*) | Toutes : ST basse, moyenne et haute |
 | Jeux et démos en plein écran | L'image reste affichée, sauf si le programme coupe toutes les interruptions ou déplace leur table | L'image se fige si le programme prend à la fois l'interruption d'écran et l'horloge à 200 Hz, ce qui est fréquent |
 | Défilement horizontal fin | Non reproduit | Non reproduit sur STE et Mega STE : décalage de 15 points au maximum |
 | Mémoire occupée | Environ 340 Ko | Environ 130 Ko |
+
+(\*) La TT haute demande l'écran spécial d'Atari. Elle n'a été testée que sur émulateur : si vous avez cet écran, dites-nous ce que
+ça donne dans l'onglet *Issues*.
 
 Si l'image se fige, l'affichage reprend dès que l'on quitte le programme.
 
@@ -194,9 +196,9 @@ Le problème vient du CosmosEx, qui transmet ses connexions ouvertes au lecteur 
 - **Avec RealVNC Viewer, sur ces deux machines** : affichage, souris, clavier, mot de passe et redémarrage par Ctrl+Alt+Suppr.
   Le collage de texte et la touche Fin ont été vérifiés sur le TT.
 - **Sur émulateur** (Hatari avec EmuTOS et le véritable code réseau du CosmosEx) : ST avec 512 Ko de mémoire, STE, Mega STE et
-  TT, dans toutes les résolutions du ST. L'image reçue a été comparée point par point à l'original. Le mot de passe a aussi été
+  TT, dans toutes les résolutions. L'image reçue a été comparée point par point à l'original. Le mot de passe a aussi été
   testé avec TigerVNC, et le redémarrage avec un programme bloqué.
-- **Pas encore testé sur de vraies machines** : ST, STF, Mega ST et STE. Vos retours sont les bienvenus dans l'onglet *Issues*.
+- **Pas encore testé sur de vraies machines** : ST, STF, Mega ST et STE, ainsi que la haute résolution du TT. Vos retours sont les bienvenus dans l'onglet *Issues*.
 
 ## Compilation
 

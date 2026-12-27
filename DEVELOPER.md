@@ -20,8 +20,13 @@ The CosmosEx handles TCP/IP. The Atari only opens listening ports, sends blocks 
    send buffer `out`. This may take several slices; the position is kept from one to the next.
 3. **Sending** (`send_data` in `session.c`): 8 KB at most per ACSI command.
 
-What the client sees is the *canvas*: 640×480 on the TT, 640×400 on the ST. Low resolution pixels are doubled there. `tx` and `ty`
-always count canvas blocks; `V` (`struct video`) holds the current mode and how to go from one to the other.
+What the client sees is the *canvas*: 640×400 on the ST; on the TT, 1280×960 in TT high and 640×480 in the other modes. Low
+resolution pixels are doubled there. `tx` and `ty` always count canvas blocks; `V` (`struct video`) holds the current mode and how to
+go from one to the other.
+
+The protocol gives the size of the canvas once, when a session starts. `canvas_fit` in `video_tt.c` chooses it; if a program changes
+to a mode that needs the other size, the session is closed and the client has to connect again. On a real TT this should not happen:
+TT high depends on the monitor, not on the program.
 
 ## One slice of work
 
@@ -123,12 +128,12 @@ colour formats give the same picture, measures the speed, and connects again and
 really reboots the Atari. Remove the password first.
 
 **Difficult screens**: `sh tests/atari/build.sh` builds `build/RANDOM.TOS`. It fills the screen with random blocks, one minute per
-resolution. Run `check.py <address> pictures` during each of them.
+resolution; with the monitor of TT high, that one only. Run `check.py <address> pictures` during each of them.
 
 **By hand**, in a VNC viewer, as nothing automatic covers them: typing with Shift, Ctrl and Alt, the End and Page keys in a GEM
 editor, pasting several lines, the password, the mouse while a program works, a file copy during a session.
 
-**Emulator**: Hatari does not know the CosmosEx. During development, its ACSI code was changed to pass the commands of the CosmosEx
+**Emulator**: `--machine tt --monitor mono` starts Hatari in TT high. Hatari does not know the CosmosEx. During development, its ACSI code was changed to pass the commands of the CosmosEx
 to the network code of [ce-atari](https://github.com/atarijookie/ce-atari), compiled on the PC. This patch is not in the repository.
 An emulator is good enough for pictures and protocol, but not for timing nor for the behaviour of the original TOS: always finish on
 a real machine.

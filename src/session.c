@@ -134,6 +134,7 @@ static void session_open(int h)
   protocol_new_session();
   t_request = t_input = t_screen = vbl;
   video_refresh(0);
+  canvas_fit();
   pal_refresh();
   mark_all();
 }

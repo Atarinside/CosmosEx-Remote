@@ -17,11 +17,14 @@ typedef long s32;
 #define MAGIC 0x4345524DUL /* "CERM": cookie on the TT, XBRA identifier on the ST */
 
 /* ---- settings of each engine */
-#define CW 640 /* canvas sent to the client, in pixels */
-#define TX 40  /* the same, in 16x16 blocks */
+/* CW, CH: canvas sent to the client, in pixels. TX, TY: the same, in 16x16 blocks. TX_MAX, TY_MAX: the largest one */
 #ifdef ENGINE_ST
+#define CW 640
 #define CH 400 /* filled by all three ST modes */
+#define TX 40
 #define TY 25
+#define TX_MAX TX
+#define TY_MAX TY
 /* µs of work per VBL: about 60 %, only while the screen is changing (71 Hz in monochrome, 50 or 60 in colour) */
 #define BUDGET (V.planes == 1 ? 8500 : 12500)
 #define BLOCKS_PER_CHECK 1     /* ZRLE blocks encoded between two looks at the clock */
@@ -30,8 +33,17 @@ typedef long s32;
 #define MAX_PENDING_BLOCKS 200 /* above this, no point in looking for more changes */
 #define SMALL_IMAGE 30000      /* bytes: up to this size, it leaves within the same slice */
 #else
-#define CH 480
-#define TY 30
+/* 1280x960 in TT high, 640x480 in all the other modes. Chosen when a client connects, see canvas_fit */
+extern struct canvas {
+  int w, h, tx, ty;
+} canvas;
+
+#define CW canvas.w
+#define CH canvas.h
+#define TX canvas.tx
+#define TY canvas.ty
+#define TX_MAX 80
+#define TY_MAX 60
 #define BUDGET 9000
 #define BLOCKS_PER_CHECK 4
 #define LINES_PER_PASS ((V.h + 7) >> 3)
@@ -130,13 +142,18 @@ extern u32 stram_top;
 extern int ste;
 extern u32 pal_rgb[256];
 extern int pal_n;
-extern u8 dirty[TY][TX]; /* blocks to send again */
-extern u8 rowd[TY];      /* how many in each row */
-extern int ndirty;       /* how many in total */
+extern u8 dirty[TY_MAX][TX_MAX]; /* blocks to send again */
+extern u8 rowd[TY_MAX];          /* how many in each row */
+extern int ndirty;               /* how many in total */
 
 extern int video_refresh(int peek); /* 1 = the mode changed; peek: in that case, do not apply anything */
 extern void video_read(struct video *v);
 extern void video_none(struct video *v);
+#ifdef ENGINE_ST
+static inline int canvas_fit(void) { return 0; } /* always the same size */
+#else
+extern int canvas_fit(void); /* gives the canvas the size the screen mode needs; 1 = it changed */
+#endif
 extern int pal_refresh(void); /* 1 = the palette changed */
 extern void mark_all(void);
 extern void mark(int ty, int tx);

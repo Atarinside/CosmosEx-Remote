@@ -40,6 +40,10 @@ static int scan_prepare(void)
   if (can_change && video_refresh(0)) {
     image_mode_changed();
     t_input = t_screen = vbl;
+    if (canvas_fit()) {
+      close_reason = END_SIZE;
+      return 0;
+    }
   }
   if (image_busy || ndirty >= MAX_PENDING_BLOCKS) return 0;
   if (outlen && video_refresh(1)) return 0; /* mode changed while sending: next time */
@@ -200,6 +204,7 @@ void core_setup(void)
   zrle_init(); /* tables: 0.3 s at 8 MHz, so done at installation */
   V.mode = -1;
   video_refresh(0);
+  canvas_fit();
   pal_refresh();
   cursor_pos(&cursor[0].x, &cursor[0].y);
 }

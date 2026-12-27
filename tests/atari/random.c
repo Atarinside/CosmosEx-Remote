@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Atarinside.com - GPL v2 or later (see LICENSE) */
-/* random.c - RANDOM.TOS: fills the screen with random blocks, in every mode the monitor can show (not TT high). Each
-   screen stays still for 60 seconds, long enough to run tests/check.py <address> pictures. The mode, the palette and
-   the screen are put back at the end. */
+/* random.c - RANDOM.TOS: fills the screen with random blocks, in every mode the monitor can show (TT high needs its
+   own monitor). Each screen stays still for 60 seconds, long enough to run tests/check.py <address> pictures. The mode,
+   the palette and the screen are put back at the end. */
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long u32;
@@ -87,7 +87,7 @@ int main(void)
 {
   static const struct {
     int mode, w, h, planes;
-  } modes[5] = {{0, 20, 200, 4}, {1, 40, 200, 2}, {2, 40, 400, 1}, {4, 40, 480, 4}, {7, 20, 480, 8}};
+  } modes[6] = {{0, 20, 200, 4}, {1, 40, 200, 2}, {2, 40, 400, 1}, {4, 40, 480, 4}, {7, 20, 480, 8}, {6, 80, 960, 1}};
 
   static u16 saved[76800], palette[256];
   int tt = is_tt(), old = tt ? SHIFTER_TT : SHIFTER_ST, colors = tt ? 256 : 16, i, k, words = tt ? 76800 : 16000;
@@ -95,8 +95,9 @@ int main(void)
   u16 *screen = (u16 *)((u32)R8(0xFFFF8201UL) << 16 | (u32)R8(0xFFFF8203UL) << 8);
   for (i = 0; i < words; i++) saved[i] = screen[i];
   for (i = 0; i < colors; i++) palette[i] = pal[i];
-  for (k = 0; k < (tt ? 5 : 3); k++) {
+  for (k = 0; k < (tt ? 6 : 3); k++) {
     u32 t;
+    if (tt && ((old >> 8 & 7) == 6) != (modes[k].mode == 6)) continue; /* TT high alone, or all the others */
     if (!tt && ((old & 3) == 2) != (k == 2)) continue; /* ST: a monitor is either colour or monochrome */
     if (tt)
       SHIFTER_TT = (u16)(modes[k].mode << 8);

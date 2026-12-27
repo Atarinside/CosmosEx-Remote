@@ -30,6 +30,7 @@ enum {
   END_FORMAT = 9,    /* impossible colour format */
   END_NETWORK = 10,  /* the CosmosEx no longer answers */
   END_PASSWORD = 11, /* wrong password */
+  END_SIZE = 12,     /* the screen mode needs another canvas size: the client has to connect again */
   END_MESSAGE = 100, /* + type of the unknown message */
   END_SEND = 200     /* + answer of the CosmosEx */
 };
