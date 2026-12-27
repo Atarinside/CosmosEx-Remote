@@ -38,6 +38,12 @@ Nothing is done when nobody is connected, apart from one look at the ports every
 
 If the disk is in use (`FLOCK` is set), the network part is skipped: the ACSI port is shared with the hard disk driver.
 
+## Second launch
+
+`status_screen` in `status.c` runs in a second copy of the program. It finds the `INFO` record of the resident one, which may be of
+another version, and reads its counters through pointers. The address of the CosmosEx is asked again each time, with a buffer of its
+own (`net_addresses` in `net.c`). Never use the "identify" command of the network module for that: it closes every connection.
+
 ## Two engines in one program
 
 The same C files are compiled twice: for the 68030 (TT), and for the 68000 with `ENGINE_ST` defined. `build.sh` adds the prefix `t_`

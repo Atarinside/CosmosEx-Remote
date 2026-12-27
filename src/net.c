@@ -20,6 +20,7 @@
 /* commands of the network module */
 #define MOD_DISK 3
 #define MOD_NETWORK 4
+#define DISK_CONFIG 0x61 /* command of MOD_DISK */
 #define CMD_OPEN 0x10
 #define CMD_CLOSE 0x11
 #define CMD_SEND 0x12
@@ -177,6 +178,17 @@ int net_find(void)
   }
   net_id = -1;
   return -1;
+}
+
+/* IP addresses of the CosmosEx: 10 bytes, present (1 or 0) + 4 bytes for the cable, then the same for Wi-Fi. NULL = no
+   answer. Asked to the "translated disk" module too, for the same reason */
+const u8 *net_addresses(void)
+{
+  u32 t = HZ200;
+  int st;
+  memset(dma_buf, 0, 512);
+  while ((st = shortcmd(1, MOD_DISK, DISK_CONFIG, 0, dma_buf)) == NET_BUSY && HZ200 - t < 200);
+  return st == 0 ? dma_buf + 14 : NULL;
 }
 
 /* listens on a port: connection number, or -1 */

@@ -1,4 +1,4 @@
-# CosmosEx Remote 1.9
+# CosmosEx Remote 1.10
 
 (c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
 
@@ -51,7 +51,8 @@ To find your version, open the web page of the CosmosEx, then *Config* and *Upda
 
 1. Download `CEREMOTE.PRG` from the [Releases](https://github.com/Atarinside/CosmosEx-Remote/releases) page.
 2. Copy `CEREMOTE.PRG` to the Atari.
-3. Try it by double-clicking it. The program says that it is installed, shows the ACSI ID of the CosmosEx and gives control back.
+3. Try it by double-clicking it. The program says that it is installed and shows the address to type in the VNC
+   viewer. Press a key to go back to the desktop.
 4. To run it at every start, copy it to the `AUTO` folder of the boot drive, **after** the other programs.
 
 When you switch on the Atari and the CosmosEx together, the CosmosEx takes longer to start. The program waits for it for up to
@@ -63,8 +64,8 @@ To uninstall the program, take it out of the `AUTO` folder and reboot.
 
 ## Connecting
 
-In the VNC viewer, enter the IP address of the CosmosEx. You will find it in the CosmosEx configuration tool or on the
-administration page of your router.
+In the VNC viewer, type the address shown by the program. To see it again, run `CEREMOTE.PRG` once more on the Atari.
+It is the IP address of the CosmosEx, which is also shown by its configuration tool.
 
     IP_ADDRESS
 
@@ -130,21 +131,17 @@ waits for the current disk access to end, but not for the whole copy.
 ## Checking the server status
 
 Once the server is installed, run `CEREMOTE.PRG` a second time by double-clicking it. It does not install itself again: it shows
-a status screen, which gives:
+the status of the server and the address to type in the VNC viewer.
 
-- the version of the program;
-- whether the server is running or suspended, and whether somebody is connected;
-- the ACSI ID of the CosmosEx and the current resolution;
-- whether a password is active;
-- technical counters that help to understand a problem: pictures sent, errors, durations.
+<p align="center"><img src="screenshots/status_en.png" alt="Status screen of CosmosEx Remote"></p>
 
-You then have three choices:
+- **P** pauses the server: the connection ends, and nobody can connect any more. Press P again to resume. This is done on the
+  Atari itself, since remote access is off.
+- **R** refreshes the screen, as it does not change by itself.
+- Any other key closes this screen. The server itself stays installed.
 
-- **S** suspends the server or starts it again;
-- **E** refreshes the screen, as the figures do not change by themselves;
-- any other key closes the status screen. The server itself stays installed.
-
-This information is also saved in the file `CEREMOTE.LOG`, in the current folder. Please attach it if you report a problem.
+If you report a problem, please attach the file `CEREMOTE.LOG`, written in the current folder at the same time: it holds technical
+figures that help to understand what happened. It contains neither your address nor your password.
 
 ## Speed
 

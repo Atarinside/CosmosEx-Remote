@@ -3,7 +3,7 @@
 # Debian / Ubuntu packages: gcc gcc-m68k-linux-gnu
 # Two engines in one program, built from the same sources: 68030 (TT, prefix t_) and 68000 (ST, STE, Mega STE, prefix s_).
 set -e
-VERSION=1.9
+VERSION=1.10
 cd "$(dirname "$0")"; rm -rf build; mkdir -p build/t build/s
 P=${CROSS:-m68k-linux-gnu-}; LD="${P}ld --no-warn-rwx-segments --no-warn-execstack"
 FLAGS="-msoft-float -O2 -fomit-frame-pointer -ffreestanding -fno-pic -fno-pie -fno-builtin -fno-strict-aliasing -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-asynchronous-unwind-tables -Wall -Wextra -Wshadow -Wno-parentheses -Wno-array-bounds --param=min-pagesize=0 -fno-delete-null-pointer-checks -DVERSION=\"$VERSION\""

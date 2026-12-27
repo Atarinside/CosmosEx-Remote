@@ -1,4 +1,4 @@
-# CosmosEx Remote 1.9
+# CosmosEx Remote 1.10
 
 (c) 2026 - Atarinside.com. Sous licence GNU GPL v2 ou ultérieure.
 
@@ -52,8 +52,8 @@ Pour connaître votre version, ouvrez la page web du CosmosEx, puis *Config* et 
 
 1. Téléchargez `CEREMOTE.PRG` depuis la page [Releases](https://github.com/Atarinside/CosmosEx-Remote/releases).
 2. Copiez `CEREMOTE.PRG` sur l'Atari.
-3. Faites un essai en double-cliquant dessus. Le programme indique qu'il est installé, affiche le numéro ACSI du CosmosEx
-   et vous rend la main.
+3. Faites un essai en double-cliquant dessus. Le programme indique qu'il est installé et affiche l'adresse à taper dans le
+   client VNC. Appuyez sur une touche pour revenir au bureau.
 4. Pour le lancer à chaque démarrage, copiez-le dans le dossier `AUTO` du disque de démarrage, **après** les autres programmes.
 
 Si l'Atari et le CosmosEx sont allumés en même temps, le CosmosEx n'est pas prêt tout de suite. Le programme l'attend 15 secondes
@@ -65,8 +65,8 @@ Pour désinstaller le programme, retirez-le du dossier `AUTO` et redémarrez.
 
 ## Connexion
 
-Dans le client VNC, saisissez l'adresse IP du CosmosEx. Elle figure dans son outil de configuration et dans l'interface de
-votre box.
+Dans le client VNC, tapez l'adresse affichée par le programme. Pour la revoir, relancez `CEREMOTE.PRG` sur l'Atari.
+C'est l'adresse IP du CosmosEx, que l'on trouve aussi dans son outil de configuration.
 
     ADRESSE_IP
 
@@ -133,22 +133,17 @@ copie de fichiers : la copie serait interrompue et le fichier en cours pourrait 
 ## Consulter l'état du serveur
 
 Une fois le serveur installé, lancez `CEREMOTE.PRG` une seconde fois en double-cliquant dessus. Il ne se réinstalle pas : il
-affiche un écran d'état avec :
+affiche l'état du serveur et l'adresse à taper dans le client VNC.
 
-- la version du programme ;
-- l'état du serveur, actif ou suspendu, et la présence d'un client connecté ;
-- le numéro ACSI du CosmosEx et la résolution utilisée ;
-- la présence ou non d'un mot de passe ;
-- des compteurs techniques, utiles pour comprendre un problème : images envoyées, erreurs, durées.
+<p align="center"><img src="screenshots/status_fr.png" alt="Écran d'état de CosmosEx Remote"></p>
 
-Trois choix sont proposés :
+- **P** met le serveur en pause : la connexion est coupée et plus personne ne peut se connecter. Une nouvelle pression sur P le
+  remet en marche. Cela se fait sur l'Atari lui-même, puisque l'accès à distance est coupé.
+- **A** actualise l'écran, qui ne se rafraîchit pas automatiquement.
+- Toute autre touche ferme cet écran, sans arrêter le serveur.
 
-- **S** suspend le serveur ou le remet en marche ;
-- **E** met à jour les chiffres affichés, qui ne se rafraîchissent pas automatiquement ;
-- toute autre touche ferme l'écran d'état, sans arrêter le serveur.
-
-Ces informations sont aussi enregistrées dans le fichier `CEREMOTE.LOG`, dans le dossier courant. Joignez-le si vous signalez
-un problème.
+Si vous signalez un problème, joignez le fichier `CEREMOTE.LOG`, enregistré au même moment dans le dossier courant : il contient des
+chiffres techniques utiles pour comprendre ce qui s'est passé. Ni votre adresse ni votre mot de passe n'y figurent.
 
 ## Vitesse
 

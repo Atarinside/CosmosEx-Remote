@@ -1,13 +1,15 @@
 /* Copyright (c) 2026 Atarinside.com - GPL v2 or later (see LICENSE) */
 /* status.c - what both engines share at installation: status screen, search for the CosmosEx, messages. Everything
-   runs in user mode, except info_fill. */
+   runs in user mode, except info_fill, log_text and address_read. Texts must fit in 40 columns (ST low resolution). */
 #include "ceremote.h"
 
 INFO info;
 static char txt[1600];
+static char address[40]; /* what to type in the VNC viewer; empty = unknown */
 
 /* Displayed texts: character set of the Atari, \202 = é, \212 = è, \205 = à, \220 = É */
 
+/* figures for whoever looks into a problem: only written to CEREMOTE.LOG */
 static const struct {
   u32 *value;
   const char *name_fr, *name_en;
@@ -62,49 +64,124 @@ static const char *mode_name(int m)
   return FR(f, e)[m & 7];
 }
 
-static const char *yes_no(int v) { return v ? FR("oui", "yes") : FR("non", "no"); }
-
-/* in supervisor mode: the data of the resident program is up to date there, 68030 cache included */
-static int status_text(const INFO *i)
+/* reads the address of the CosmosEx again, in supervisor mode. Before the installation, or from a second launch: the
+   interrupt uses the same buffer */
+static void address_read(void)
 {
+  const u8 *a = net_addresses();
+  int k, n = 0;
+  address[0] = 0;
+  if (!a) return;
+  for (k = 0; k < 2; k++, a += 5)
+    if (a[0] == 1)
+      n += fmt(address + n, "%s%u.%u.%u.%u", n ? FR(" ou ", " or ") : "", (u32)a[1], (u32)a[2], (u32)a[3], (u32)a[4]);
+}
+
+/* value of a counter of the resident program */
+static u32 counter(const INFO *i, const u32 *which)
+{
+  int k;
+  for (k = 0; counters[k].value != which; k++);
+  return *i->cpt[k];
+}
+
+/* what the user needs to know */
+typedef struct {
+  int paused, connected, password, mode;
+  u32 errors;
+} STATE;
+
+/* content of CEREMOTE.LOG, and s. In supervisor mode: the data of the resident program is up to date there, 68030 cache
+   included. The address stays out of the file, which is meant to be sent to others */
+static int log_text(const INFO *i, STATE *s)
+{
+  struct video v; /* read here: the resident program only follows the mode while a viewer is connected */
   int k, n;
+  video_read(&v);
+  s->paused = *i->paused;
+  s->connected = !s->paused && *i->sess;
+  s->password = *i->password_on;
+  s->mode = v.mode;
+  s->errors = counter(i, &st_acsi_err) + counter(i, &st_net_down);
   n = fmt(txt, "CosmosEx Remote %s\r\n", i->ver);
 #ifdef ENGINE_ST
-  n += fmt(txt + n, FR("Machine : %s\r\n", "Machine: %s\r\n"), i->mach);
+  n += fmt(txt + n, FR("machine : %s\r\n", "machine: %s\r\n"), i->mach);
+#else
+  n += fmt(txt + n, FR("machine : %s\r\n", "machine: %s\r\n"), machine);
 #endif
-  n += fmt(txt + n, FR("\220tat : %s, %s\r\n", "Status: %s, %s\r\n"),
-           *i->paused ? FR("SUSPENDU", "SUSPENDED") : FR("actif", "running"),
-           *i->sess ? FR("client connect\202", "viewer connected")
-                    : FR("en attente d'un client", "waiting for a viewer"));
-  n += fmt(txt + n, FR("CosmosEx : ID %d - Mode : %s\r\n", "CosmosEx: ID %d - Mode: %s\r\n"), *i->id,
-           mode_name(i->v->mode));
-  n += fmt(txt + n, FR("Mot de passe : %s\r\n", "Password: %s\r\n"), yes_no(*i->password_on));
+  n += fmt(txt + n,
+           FR("pause : %d\r\nclient : %d\r\nmot de passe : %d\r\nID ACSI : %d\r\nmode : %s\r\n",
+              "pause: %d\r\nviewer: %d\r\npassword: %d\r\nACSI ID: %d\r\nmode: %s\r\n"),
+           s->paused, s->connected, s->password, *i->id, mode_name(s->mode));
   for (k = 0; k < NB_COUNTERS; k++)
-    n += fmt(txt + n, "%s : %u%s", FR(counters[k].name_fr, counters[k].name_en), *i->cpt[k], k % 2 ? "\r\n" : "   ");
-  return n + fmt(txt + n, "\r\n");
+    n += fmt(txt + n, FR("%s : %u\r\n", "%s: %u\r\n"), FR(counters[k].name_fr, counters[k].name_en), *i->cpt[k]);
+  return n;
+}
+
+static void line(const char *name, const char *value)
+{
+  puts_(name);
+  puts_(value);
+  puts_("\r\n");
+}
+
+static void show_address(void)
+{
+  puts_(
+      FR("Adresse \205 taper dans votre client VNC :\r\n\r\n    ", "Address to type in your VNC viewer:\r\n\r\n    "));
+  puts_(address[0] ? address : FR("inconnue pour l'instant", "not known yet"));
+  puts_("\r\n\r\n");
+}
+
+static void show_state(const INFO *i, const STATE *s)
+{
+  char n[12];
+  puts_("\033E\033p CosmosEx Remote "); /* \033E: clears the screen, \033p and \033q: reverse video on and off */
+  puts_(i->ver);
+  puts_(" \033q\r\n(c) 2026 Atarinside.com\r\n\r\n");
+  line(FR("Acc\212s distant : ", "Remote access: "), s->paused ? FR("en pause", "paused") : FR("activ\202", "on"));
+  line(FR("Connexion     : ", "Connection   : "),
+       s->connected ? FR("un appareil connect\202", "viewer connected") : FR("aucune", "none"));
+  line(FR("Mot de passe  : ", "Password     : "), s->password ? FR("activ\202", "on") : FR("aucun", "none"));
+  line(FR("R\202solution    : ", "Resolution   : "), mode_name(s->mode));
+  fmt(n, "%u", s->errors);
+  line(FR("Erreurs       : ", "Errors       : "), s->errors ? n : FR("aucune", "none"));
+  puts_("\r\n");
+  show_address();
 }
 
 /* second launch of the program */
 void status_screen(INFO *i)
 {
-  puts_("(c) 2026 Atarinside.com\r\n\r\n");
+  u8 *buf = mxalloc(512 + 16, 0); /* ST-RAM, for ACSI */
+  s32 ssp = super_(0);
+  net_calibrate();
+  super_(ssp);
   for (;;) {
-    s32 ssp = super_(0), k;
-    int n = status_text(i), h;
+    STATE s;
+    int n, h, k;
+    ssp = super_(0);
+    n = log_text(i, &s);
+    net_id = *i->id;
+    dma_buf = (u8 *)(((u32)buf + 15) & ~15UL);
+    if (buf) address_read();
     super_(ssp);
-    puts_(txt);
+    show_state(i, &s);
     h = f_create("CEREMOTE.LOG");
     if (h >= 0) {
       f_write(h, txt, n);
       f_close(h);
     }
-    puts_(FR("[S] suspendre  [E] relire  autre : fin\r\n", "[S] suspend  [E] refresh  other: quit\r\n"));
-    k = key_wait() & 0xDF;
-    if (k == 'S') {
+    puts_(s.paused ? FR("[P] Reprendre", "[P] Resume")
+                   : FR("[P] Mettre en pause (coupe la connexion)", "[P] Pause (ends the connection)"));
+    puts_(FR("\r\n[A] Actualiser\r\nAutre touche : quitter\r\n", "\r\n[R] Refresh\r\nAny other key: quit\r\n"));
+    if (h >= 0) puts_(FR("\r\nD\202tails techniques : CEREMOTE.LOG\r\n", "\r\nTechnical details: CEREMOTE.LOG\r\n"));
+    k = (int)key_wait() & 0xDF;
+    if (k == 'P') {
       ssp = super_(0);
       *i->paused = !*i->paused;
       super_(ssp);
-    } else if (k != 'E')
+    } else if (k != 'A' && k != 'R')
       return;
   }
 }
@@ -138,25 +215,35 @@ int cosmosex_find(void)
     }
     while (HZ200 - t < 200);
   }
+  if (net_id >= 0) address_read();
   super_(ssp);
   return net_id >= 0;
+}
+
+/* the desktop erases the text as soon as the program ends: leaves time to read it, until a key or 15 s */
+static void wait_reader(void)
+{
+  u32 start = 0, now;
+  puts_(FR("\r\nAppuyez sur une touche.\r\n", "\r\nPress any key.\r\n"));
+  do {
+    s32 ssp = super_(0);
+    now = HZ200;
+    super_(ssp);
+    if (!start) start = now;
+    if (key_pressed()) {
+      key_wait();
+      return;
+    }
+  } while (now - start < 3000);
 }
 
 /* last thing shown by the installation */
 void installed_message(void)
 {
-#ifdef ENGINE_ST
-  fmt(txt, FR("Install\202 : %s.\r\n", "Installed: %s.\r\n"), machine);
+  fmt(txt, FR("Install\202 : %s.\r\n\r\n", "Installed: %s.\r\n\r\n"), machine);
   puts_(txt);
-#else
-  puts_(FR("Install\202.\r\n", "Installed.\r\n"));
-#endif
-  fmt(txt,
-      FR("CosmosEx : ID %d. Ports 5900, 5901, 5902 (secours).\r\nMot de passe : %s.\r\nRelancer le programme = "
-         "\202tat, "
-         "suspension.\r\n",
-         "CosmosEx: ID %d. Ports 5900, 5901, 5902 (spare).\r\nPassword: %s.\r\nRun the program again: status, "
-         "suspend.\r\n"),
-      net_id, yes_no(password_on));
-  puts_(txt);
+  show_address();
+  line(FR("Mot de passe : ", "Password: "), password_on ? FR("activ\202", "on") : FR("aucun", "none"));
+  puts_(FR("Relancez le programme pour voir l'\202tat.\r\n", "Run the program again: status screen.\r\n"));
+  if (from_desktop()) wait_reader();
 }

@@ -63,6 +63,8 @@ extern int fr; /* 1 = French TOS */
 extern void language_init(void); /* in supervisor mode */
 extern void puts_(const char *);
 extern s32 key_wait(void);
+extern int key_pressed(void);
+extern int from_desktop(void);
 extern void *mxalloc(s32 n, int mode);
 extern s32 super_(s32);
 extern int f_create(const char *);
@@ -92,6 +94,7 @@ extern u8 *dma_buf;  /* 512 bytes in ST-RAM */
 extern u32 st_acsi_us, st_acsi_bytes, st_acsi_err, st_acsi_cmds, st_acsi_max;
 extern void net_calibrate(void);
 extern int net_find(void);
+extern const u8 *net_addresses(void);
 extern int net_listen(int port);
 extern void net_close(int h);
 #define NET_BUSY (-2) /* returned by net_send and net_getchars: disk access in progress, nothing was sent */

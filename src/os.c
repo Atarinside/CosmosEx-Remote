@@ -21,6 +21,8 @@ void puts_(const char *s) { T(1, 3, 9, HI(s)); }
 
 s32 key_wait(void) { return T(1, 1, 7); }
 
+int key_pressed(void) { return T(1, 1, 0x0B) != 0; }
+
 void *mxalloc(s32 n, int mode)
 {
 #ifdef ENGINE_ST /* Malloc: known by every TOS */
@@ -54,6 +56,31 @@ s32 super_(s32 x)
     if (!x) dcache_clear();
     return v;
   }
+}
+
+/* 1 = started from the desktop, 0 = from the AUTO folder: there, the AES is not running yet and appl_init leaves the
+   version at 0 */
+int from_desktop(void)
+{
+  static s16 control[5] = {10, 0, 1, 0, 0}, global[15], in[16], out_[16];
+  static s32 addr[2];
+  static void *const block[6] = {control, global, in, out_, addr, addr};
+  s32 ssp;
+  int version;
+  __asm__ volatile("move.l %0,%%d1\n\tmove.w #200,%%d0\n\ttrap #2"
+                   :
+                   : "g"(block)
+                   : "d0", "d1", "d2", "a0", "a1", "a2", "cc", "memory");
+  ssp = super_(0); /* empties the data cache of the 68030: the AES has written in the other mode */
+  version = global[0];
+  super_(ssp);
+  if (!version) return 0;
+  control[0] = 19; /* appl_exit */
+  __asm__ volatile("move.l %0,%%d1\n\tmove.w #200,%%d0\n\ttrap #2"
+                   :
+                   : "g"(block)
+                   : "d0", "d1", "d2", "a0", "a1", "a2", "cc", "memory");
+  return 1;
 }
 
 int f_create(const char *n) { return (int)(s16)T(1, 4, 0x3C, HI(n), 0); }
