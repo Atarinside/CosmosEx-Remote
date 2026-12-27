@@ -1,0 +1,17 @@
+BasedOnStyle: LLVM
+IndentWidth: 2
+ColumnLimit: 120
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: All
+AllowShortBlocksOnASingleLine: Empty
+AlignAfterOpenBracket: Align
+BreakBeforeBraces: Linux
+IndentPPDirectives: None
+SortIncludes: Never
+ReflowComments: true
+PointerAlignment: Right
+MaxEmptyLinesToKeep: 1
+SeparateDefinitionBlocks: Always
+AlignTrailingComments: true
