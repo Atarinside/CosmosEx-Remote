@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Atarinside.com - GPL v2 or later (see LICENSE) */
 /* image.c - one picture (FramebufferUpdate): choice of the encoding, palette, changed blocks, over several slices.
    What the client asks for (colour format, encodings) is only applied between two pictures. */
-#include "image.h"
+#include "session.h"
 
 /* Maximum size of a picture. Sending through the CosmosEx is blocking: when its kernel has no room left (45 KB at the
    start of a session), the whole CosmosEx waits, disks included. A client asks for picture N+1 as soon as N starts to
@@ -21,11 +21,20 @@ static u8 wanted_format[20];
 
 static enum { PAL_TO_SEND, PAL_SENT, PAL_CHANGED } palette;
 
-/* Client gone just after receiving ZRLE, twice in a row: stop sending it any */
+/* Client gone just after receiving ZRLE, twice in a row: it may not understand it, so Hextile is used instead. A bad
+   network looks the same from here, so ZRLE is tried again after a while: one more loss is then enough to give up */
 static int zrle_trial;    /* 0 = no ZRLE in this session, otherwise 1 + pictures requested since */
 static int zrle_failures; /* sessions lost in a row */
+static u32 t_zrle_lost;   /* the last one */
 #define ZRLE_ACCEPTED 3
 #define ZRLE_REJECTED 2
+#define ZRLE_RETRY (120 * VBL_S)
+
+static int zrle_allowed(void)
+{
+  if (zrle_failures >= ZRLE_REJECTED && elapsed(t_zrle_lost, ZRLE_RETRY)) zrle_failures = ZRLE_REJECTED - 1;
+  return zrle_failures < ZRLE_REJECTED;
+}
 
 void image_new_session(void)
 {
@@ -63,8 +72,10 @@ void image_client_lost(int dropped)
   image_busy = 0;
   if (zrle_trial >= ZRLE_ACCEPTED)
     zrle_failures = 0;
-  else if (zrle_trial && dropped && zrle_failures < ZRLE_REJECTED)
+  else if (zrle_trial && dropped && zrle_failures < ZRLE_REJECTED) {
     zrle_failures++;
+    t_zrle_lost = vbl;
+  }
 }
 
 /* new screen mode: the picture in progress is worthless */
@@ -133,7 +144,7 @@ int image_begin(void)
   if (format_pending && !apply_format()) return 0;
   if (encodings_pending) {
     encodings_pending = 0;
-    encoding = !want_hextile ? ENC_RAW : want_zrle && zrle_failures < ZRLE_REJECTED ? ENC_ZRLE : ENC_HEXTILE;
+    encoding = !want_hextile ? ENC_RAW : want_zrle && zrle_allowed() ? ENC_ZRLE : ENC_HEXTILE;
   }
   outlen = 0;
   change = pal_refresh();

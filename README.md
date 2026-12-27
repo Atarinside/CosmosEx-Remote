@@ -1,4 +1,7 @@
-# CosmosEx Remote 1.11
+# CosmosEx Remote 1.12 (test version)
+
+> This version adds the TT high resolution (1280×960), which still has to be tried on a real TT with its special monitor.
+> For everyday use, the [recommended version](https://github.com/Atarinside/CosmosEx-Remote/releases/latest) is 1.10.
 
 (c) 2026 - Atarinside.com. Licensed under the GNU GPL v2 or later.
 
